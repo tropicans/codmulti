@@ -7,7 +7,10 @@ import { logError, logWarn } from "../logger.js";
 
 // Resolve path to oauth-success.html (one level up from auth/ subfolder)
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const successHtml = fs.readFileSync(path.join(__dirname, "..", "oauth-success.html"), "utf-8");
+const successHtml = fs.readFileSync(
+	path.join(__dirname, "..", "oauth-success.html"),
+	"utf-8",
+);
 
 /**
  * Start a local HTTP server that captures an OAuth authorization code sent to /auth/callback.
@@ -28,8 +31,15 @@ const successHtml = fs.readFileSync(path.join(__dirname, "..", "oauth-success.ht
  *          function to abort polling and close the server, and `waitForCode` which returns
  *          `{ code: string }` when a code becomes available or `null` on timeout/abort.
  */
-export function startLocalOAuthServer({ state }: { state: string }): Promise<OAuthServerInfo> {
+export function startLocalOAuthServer({
+	state,
+}: {
+	state: string;
+}): Promise<OAuthServerInfo> {
 	let pollAborted = false;
+	const listenHost =
+		(process.env.CODEX_AUTH_CALLBACK_HOST_BIND ?? "localhost").trim() ||
+		"localhost";
 	const server = http.createServer((req, res) => {
 		try {
 			const url = new URL(req.url || "", "http://localhost");
@@ -60,12 +70,16 @@ export function startLocalOAuthServer({ state }: { state: string }): Promise<OAu
 			res.end(successHtml);
 			const trackedServer = server as http.Server & { _lastCode?: string };
 			if (trackedServer._lastCode) {
-				logWarn("Duplicate OAuth callback received; preserving first authorization code");
+				logWarn(
+					"Duplicate OAuth callback received; preserving first authorization code",
+				);
 				return;
 			}
 			trackedServer._lastCode = code;
 		} catch (err) {
-			logError(`Request handler error: ${(err as Error)?.message ?? String(err)}`);
+			logError(
+				`Request handler error: ${(err as Error)?.message ?? String(err)}`,
+			);
 			res.statusCode = 500;
 			res.end("Internal error");
 		}
@@ -75,7 +89,7 @@ export function startLocalOAuthServer({ state }: { state: string }): Promise<OAu
 
 	return new Promise((resolve) => {
 		server
-			.listen(1455, "localhost", () => {
+			.listen(1455, listenHost, () => {
 				resolve({
 					port: 1455,
 					ready: true,
@@ -87,10 +101,12 @@ export function startLocalOAuthServer({ state }: { state: string }): Promise<OAu
 						const POLL_INTERVAL_MS = 100;
 						const TIMEOUT_MS = 5 * 60 * 1000;
 						const maxIterations = Math.floor(TIMEOUT_MS / POLL_INTERVAL_MS);
-						const poll = () => new Promise<void>((r) => setTimeout(r, POLL_INTERVAL_MS));
+						const poll = () =>
+							new Promise<void>((r) => setTimeout(r, POLL_INTERVAL_MS));
 						for (let i = 0; i < maxIterations; i++) {
 							if (pollAborted) return null;
-							const lastCode = (server as http.Server & { _lastCode?: string })._lastCode;
+							const lastCode = (server as http.Server & { _lastCode?: string })
+								._lastCode;
 							if (lastCode) return { code: lastCode };
 							await poll();
 						}

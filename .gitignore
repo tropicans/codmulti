@@ -32,3 +32,4 @@ test-results.md
 # local env files
 .env
 .env.local
+.blackboxcli/

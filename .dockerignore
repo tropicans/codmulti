@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.git/
+.github/
+.tmp*/
+tmp/
+.omx/
+.opencode/
+.sisyphus/
+.history/
+npm-debug.log*

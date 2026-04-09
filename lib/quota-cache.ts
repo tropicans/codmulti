@@ -10,6 +10,12 @@ export interface QuotaCacheWindow {
 	resetAtMs?: number;
 }
 
+export interface QuotaCacheHistoryPoint {
+	timestamp: number;
+	primaryUsedPercent?: number;
+	secondaryUsedPercent?: number;
+}
+
 export interface QuotaCacheEntry {
 	updatedAt: number;
 	status: number;
@@ -17,6 +23,7 @@ export interface QuotaCacheEntry {
 	planType?: string;
 	primary: QuotaCacheWindow;
 	secondary: QuotaCacheWindow;
+	history?: QuotaCacheHistoryPoint[];
 }
 
 export interface QuotaCacheData {
@@ -47,7 +54,9 @@ function isRetryableFsError(error: unknown): boolean {
  * @returns The input as a finite number, or `undefined` if the value is not a finite number
  */
 function normalizeNumber(value: unknown): number | undefined {
-	return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+	return typeof value === "number" && Number.isFinite(value)
+		? value
+		: undefined;
 }
 
 /**
@@ -63,6 +72,28 @@ function normalizeWindow(value: unknown): QuotaCacheWindow {
 		windowMinutes: normalizeNumber(value.windowMinutes),
 		resetAtMs: normalizeNumber(value.resetAtMs),
 	};
+}
+
+function normalizeHistoryPoint(value: unknown): QuotaCacheHistoryPoint | null {
+	if (!isRecord(value)) return null;
+	const timestamp = normalizeNumber(value.timestamp);
+	if (typeof timestamp !== "number") return null;
+	return {
+		timestamp,
+		primaryUsedPercent: normalizeNumber(value.primaryUsedPercent),
+		secondaryUsedPercent: normalizeNumber(value.secondaryUsedPercent),
+	};
+}
+
+function normalizeHistory(
+	value: unknown,
+): QuotaCacheHistoryPoint[] | undefined {
+	if (!Array.isArray(value)) return undefined;
+	const history = value
+		.map((entry) => normalizeHistoryPoint(entry))
+		.filter((entry): entry is QuotaCacheHistoryPoint => entry !== null)
+		.slice(-24);
+	return history.length > 0 ? history : undefined;
 }
 
 /**
@@ -97,6 +128,7 @@ function normalizeEntry(value: unknown): QuotaCacheEntry | null {
 		planType: typeof value.planType === "string" ? value.planType : undefined,
 		primary: normalizeWindow(value.primary),
 		secondary: normalizeWindow(value.secondary),
+		history: normalizeHistory(value.history),
 	};
 }
 
@@ -105,7 +137,7 @@ function normalizeEntry(value: unknown): QuotaCacheEntry | null {
  *
  * @param value - Parsed JSON value (typically an object) containing raw entries keyed by identifier; non-objects, empty keys, or invalid entries are ignored.
  * @returns A record mapping valid string keys to normalized `QuotaCacheEntry` objects; malformed entries are omitted.
- * 
+ *
  * Note: This function is pure and performs no filesystem I/O. Callers are responsible for any filesystem concurrency or Windows-specific behavior when loading/saving the on-disk cache, and for redacting any sensitive tokens before logging or persisting.
  */
 function normalizeEntryMap(value: unknown): Record<string, QuotaCacheEntry> {
@@ -133,7 +165,9 @@ async function readCacheFileWithRetry(path: string): Promise<string> {
 			await sleep(10 * 2 ** attempt);
 		}
 	}
-	throw lastError instanceof Error ? lastError : new Error("quota cache read retry exhausted");
+	throw lastError instanceof Error
+		? lastError
+		: new Error("quota cache read retry exhausted");
 }
 
 /**
@@ -180,7 +214,9 @@ export async function loadQuotaCache(): Promise<QuotaCacheData> {
 			return { byAccountId: {}, byEmail: {} };
 		}
 		if (parsed.version !== 1) {
-			logWarn(`Quota cache rejected due to version mismatch: ${String(parsed.version)}`);
+			logWarn(
+				`Quota cache rejected due to version mismatch: ${String(parsed.version)}`,
+			);
 			return { byAccountId: {}, byEmail: {} };
 		}
 

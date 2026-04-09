@@ -21,6 +21,7 @@ Compatibility aliases are supported:
 | Command | Description |
 | --- | --- |
 | `codex auth login` | Open interactive auth dashboard |
+| `codex auth web` | Open local web dashboard |
 | `codex auth status` | Print short runtime/account summary |
 | `codex auth check` | Run quick account health check |
 
@@ -64,6 +65,7 @@ Compatibility aliases are supported:
 | Flag | Applies to | Meaning |
 | --- | --- | --- |
 | `--manual`, `--no-browser` | login | Skip browser launch and use manual callback flow |
+| `--port <port>`, `--host <host>`, `--no-open` | web | Configure the local web dashboard server |
 | `--json` | verify-flagged, best, forecast, report, fix, doctor, config explain, debug bundle | Print machine-readable output |
 | `--explain` | forecast, report | Include reasoning details (forecast text/JSON, report text) |
 | `--live` | best, forecast, report, fix | Use live probe before decisions/output |

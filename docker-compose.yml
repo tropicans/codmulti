@@ -1,0 +1,17 @@
+services:
+  codex-multi-auth:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "1456:1456"
+      - "1455:1455"
+    environment:
+      CODEX_MULTI_AUTH_DIR: /data
+      CODEX_AUTH_CALLBACK_HOST_BIND: 0.0.0.0
+    volumes:
+      - codex-multi-auth-data:/data
+    restart: unless-stopped
+
+volumes:
+  codex-multi-auth-data:

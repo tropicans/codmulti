@@ -11,6 +11,7 @@ export function printUsage(): void {
 			"Daily use:",
 			"  codex auth list",
 			"  codex auth switch <index>",
+			"  codex auth web [--port <port>] [--no-open]",
 			"  codex auth best [--live] [--json] [--model <model>]",
 			"  codex auth forecast [--live] [--json] [--model <model>]",
 			"",

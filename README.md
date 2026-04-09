@@ -123,6 +123,29 @@ codex auth forecast --live
 
 If browser launch is blocked, use the alternate login paths in [docs/getting-started.md](docs/getting-started.md#alternate-login-paths).
 
+## Docker
+
+This repo is file-based and does not require Postgres.
+
+Build and run the local web dashboard in Docker:
+
+```bash
+docker compose up --build
+```
+
+Then open:
+
+```text
+http://127.0.0.1:1456
+```
+
+Important for OAuth in Docker:
+
+- publish both ports `1456` and `1455`
+- `1456` serves the web dashboard
+- `1455` receives the OAuth callback from the browser
+- storage persists in the mounted `/data` volume via `CODEX_MULTI_AUTH_DIR=/data`
+
 ---
 
 ## Command Toolkit
@@ -132,6 +155,7 @@ If browser launch is blocked, use the alternate login paths in [docs/getting-sta
 | Command | What it answers |
 | --- | --- |
 | `codex auth login` | How do I add or re-open the account menu? |
+| `codex auth web` | How do I manage accounts from a local browser tab? |
 | `codex auth status` | Is the wrapper active right now? |
 | `codex auth check` | Do my saved accounts look healthy? |
 
