@@ -137,7 +137,7 @@
 	},
 	"devDependencies": {
 		"@codex-ai/sdk": "file:vendor/codex-ai-sdk",
-		"@fast-check/vitest": "^0.2.4",
+		"@fast-check/vitest": "^0.4.1",
 		"@types/node": "^25.3.0",
 		"@typescript-eslint/eslint-plugin": "^8.56.0",
 		"@typescript-eslint/parser": "^8.56.0",
